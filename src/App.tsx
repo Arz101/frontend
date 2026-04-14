@@ -1,44 +1,40 @@
-import { useState } from 'react'
-import { Button } from './components/ui/button'
-
-import {
-  Field,
-  FieldDescription,
-  FieldGroup,
-  FieldLabel,
-  FieldLegend,
-  FieldSeparator,
-  FieldSet,
-} from "./components/ui/field"
-import { Input } from '@base-ui/react/input'
+import { Route, Routes } from "react-router";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
+import Feed from "./pages/Feed";
+import ProtectedRoute from "./components/ProtectedRoute";
+import Profile from "./pages/Profile";
+import UserProfile from "./pages/UserProfile";
+import TimeLine from "./pages/TimeLine";
 
 
 function App() {
-  const [count, setCount] = useState(0)
 
   return (
-    <div className="w-full max-w-md">
-      <form>
-        <FieldGroup>
-          <FieldSet>
-            <FieldLegend>LOGIN</FieldLegend>
-            <FieldGroup>
-              <Field>
-                <FieldLabel htmlFor="checkout-7j9-card-name-43j">
-                  Username
-                </FieldLabel>
-                <Input
-                  id="checkout-7j9-card-name-43j"
-                  placeholder="username"
-                  required
-                />
-              </Field>
-            </FieldGroup>
-          </FieldSet>
-        </FieldGroup>
-      </form>
-      <Button>Click me</Button>
-    </div>
+    <Routes>
+      <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<Register/>} />
+      <Route path="/" element={
+        <ProtectedRoute>
+          <Feed/>
+        </ProtectedRoute>
+      }/>
+      <Route path="/timeline" element={
+        <ProtectedRoute>
+          <TimeLine/>
+        </ProtectedRoute>
+      }/>
+      <Route path="/profile" element={
+        <ProtectedRoute>
+          <Profile/>
+        </ProtectedRoute>
+      }/>
+      <Route path="/user/:username" element={
+        <ProtectedRoute>
+          <UserProfile/>
+        </ProtectedRoute>
+      }/>
+    </Routes>
   )
 }
 
