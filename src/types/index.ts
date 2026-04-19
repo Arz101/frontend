@@ -53,7 +53,8 @@ export type ProfileResponse = {
 export type ProfileStats = {
     posts: number
     followers: number
-    followeds: number 
+    followeds: number
+    requests: number
 }
 
 export type CommentsResponse = {
@@ -77,4 +78,10 @@ export type UserNode = {
     id: number
     username: string
     avatar: string | null
+}
+
+export type CreatePosts = {
+    description: string
+    picture: string | null
+    hashtags: string[] | null
 }

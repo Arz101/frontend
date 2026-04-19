@@ -1,6 +1,7 @@
 import { searchUser } from "@/api/api";
 import type { UserFound } from "@/types";
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 
 export default function Navbar() {
     const [query, setQuery] = useState("");
@@ -71,7 +72,9 @@ export default function Navbar() {
                                         {user.username[0].toUpperCase()}
                                     </div>
                                 )}
-                                <span className="text-sm">{user.username}</span>
+                                <Link to={`/user/${user.username}`} className="text-sm font-semibold hover:underline">
+                                    {user.username}
+                                </Link>
                             </div>
                         ))}
                     </div>

@@ -1,11 +1,10 @@
 import type { PostResponse } from "@/types";
 import { useEffect, useState } from "react";
-import { feed } from "@/api/api";
+import { feed } from "@/api/posts-api";
 import PostCard from "@/components/PostCard";
 import LeftSidebar from "@/components/LeftSidebar";
 import RightSidebar from "@/components/RightSidebar";
 import Navbar from "@/components/Navbar";
-import LeftSidebarOut from "@/components/LeftSidebarOut";
 
 export default function Feed() {
     const [error, setError] = useState("")

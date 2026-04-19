@@ -1,11 +1,12 @@
 import { useNavigate, useLocation } from "react-router-dom";
-import { House, User, SignOut, Timer } from "@phosphor-icons/react";
+import { House, User, SignOut, Timer, Heart } from "@phosphor-icons/react";
 import LeftSidebarOut from "./LeftSidebarOut";
 
 const navItems = [
     { label: "Inicio", icon: House, path: "/" },
     { label: "Perfil", icon: User, path: "/profile" },
-    { label: "Timeline", icon: Timer, path: "/timeline"}
+    { label: "Timeline", icon: Timer, path: "/timeline"},
+    { label: "Liked", icon: Heart, path: "/likes"}
 ];
 
 export default function LeftSidebar() {
@@ -13,7 +14,6 @@ export default function LeftSidebar() {
     const location = useLocation();
 
     const handleLogout = () => {
-        // Borra los tokens y navega a /login
         localStorage.removeItem("access-token")
         localStorage.removeItem("refresh-token")
         navigate("/login")

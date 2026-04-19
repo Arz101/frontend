@@ -1,21 +1,72 @@
-import { getComments } from "@/api/api";
+import { getComments, isLiked, likesCount, setLike, unliked } from "@/api/api";
 import { type CommentsResponse, type PostResponse } from "@/types";
 import { Heart, ChatCircle } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import CommentCard from "./CommentCard";
+import CreatePostBox from "./CreatePostBox";
 
 export default function PostCard({ item }: { item: PostResponse }) {
     const { post, hashtags } = item;
     const [pressed, setPressed] = useState<number | null>(null);
     const [comments, setComments] = useState<CommentsResponse[]>();
     const [error, setError] = useState("");
+    const [likeLoading, setLikeLoading] = useState(false);
+    const [liked , setLiked] = useState<boolean>(false);
+    const [count , setCount] = useState(0);
+    const [countError, setCountError] = useState("");
 
     const formattedDate = new Date(post.datecreated).toLocaleDateString("es-ES", {
         day: "numeric",
         month: "short",
         year: "numeric",
     });
+
+    useEffect(() => {
+        const handleIsLiked = async () => {
+            const response = await isLiked(post.id)
+            if(response.success){
+                setLiked(response.check);
+            } else {
+                setError("Error cargando likes")
+            }
+        }
+        handleGetLikesCount(post.id)
+        handleIsLiked();
+    }, [post])
+    
+    const handleGetLikesCount = async (postId: number) => {
+        const response = await likesCount(postId);
+        if(response.success){
+            setCount(response.count);
+        } else {
+            setCountError("Error cargando el contador");
+        }
+    }
+
+    const handleLike = async (postId: number) => {
+        setError("")
+        setLikeLoading(true);
+
+        if(liked){
+            // Quitar like
+            const response = await unliked(postId);
+            if(response.success){
+                setLiked(false)
+                handleGetLikesCount(postId);
+            } 
+            setLikeLoading(false);
+        } else {
+            const response = await setLike(postId);
+            if(response.success){
+                setLiked(true)
+                setLikeLoading(false);
+                handleGetLikesCount(postId);
+            }
+        }
+
+        setLikeLoading(false);
+    }
 
     const handleComments = async (postId: number) => {
         setError("")
@@ -28,10 +79,11 @@ export default function PostCard({ item }: { item: PostResponse }) {
         }
     }
 
-    return (
-        // Tarjeta: fondo blanco, borde, separación entre tarjetas
-        <div className="border border-border bg-background rounded-none p-4 space-y-3">
 
+    return (
+        <>
+        {/*Tarjeta: fondo blanco, borde, separación entre tarjetas*/}
+        <div className="border border-border bg-background rounded-none p-4 space-y-3">
             {/* Cabecera: avatar + usuario + fecha */}
             <div className="flex items-center gap-3">
                 {/* Avatar: círculo con la inicial del usuario */}
@@ -62,18 +114,26 @@ export default function PostCard({ item }: { item: PostResponse }) {
             {hashtags.length > 0 && (
                 <div className="flex flex-wrap gap-1">
                     {hashtags.map((tag) => (
-                        <span key={tag} className="text-xs text-primary">
+                        <Link key={tag} to={`/tendencias/${tag}`} className="text-sm font-semibold hover:underline">
                             #{tag}
-                        </span>
+                        </Link>
                     ))}
                 </div>
             )}
 
             {/* Footer: likes y comentarios */}
             <div className="flex gap-4 pt-1">
-                <button className="flex items-center gap-1 text-xs text-muted-foreground hover:text-primary transition-colors">
+                <button 
+                    disabled={likeLoading}
+                    className={`flex items-center gap-1 text-xs transition-colors ${
+                        liked 
+                            ? "text-red-500 font-medium" 
+                            : "text-muted-foreground hover:text-primary"
+                    }`}
+                    onClick={() => handleLike(post.id)}
+                >
                     <Heart size={15} />
-                    {post.likes}
+                    {count}
                 </button>
                 <button className="flex items-center gap-1 text-xs text-muted-foreground hover:text-primary transition-colors"
                     onClick={() => handleComments(post.id)}
@@ -92,5 +152,6 @@ export default function PostCard({ item }: { item: PostResponse }) {
                 </main>
             )}
         </div>
+        </>
     );
 }

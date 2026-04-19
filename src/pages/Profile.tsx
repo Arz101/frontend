@@ -1,18 +1,27 @@
 import { useState, useEffect } from "react";
-import { type PostResponse, type ProfileResponse, type ProfileStats } from "@/types";
-import { userProfile, profileStats, usersPosts } from "@/api/api";
+import { type UserFound, type PostResponse, type ProfileResponse, type ProfileStats } from "@/types";
+import { userProfile, profileStats } from "@/api/profiles-api";
+import { usersPosts } from "@/api/posts-api";
 import LeftSidebar from "@/components/LeftSidebar";
 import PostCard from "@/components/PostCard";
 import Navbar from "@/components/Navbar";
+import CreatePostBox from "@/components/CreatePostBox";
+import { followRequests } from "@/api/follows-api";
+import FollowRequestsModal from "@/components/FollowRequestsModal";
+
 
 export default function Profile() {
     const [profile, setProfile] = useState<ProfileResponse>();
     const [stats, setStats] = useState<ProfileStats>();
     const [posts, setPosts] = useState<PostResponse[]>();
+    const [requests, setRequests] = useState<UserFound[]>();
+
+    const [showRequests, setShowRequest] = useState(false);
     
     const [error, setError] = useState("");
     const [statsError, setStatsError] = useState("")
     const [postsError, setPostsError] = useState("")
+    const [requestError, setRequestsError] = useState("")
     
     useEffect(() => {
         const handleGetProfile = async () => {
@@ -36,9 +45,21 @@ export default function Profile() {
             } else {
                 setPostsError("No se pudieron cargar los posts")
             }
+
         }
         handleGetProfile()
     }, [])
+
+    const handleGetUsersRequest = async () => {
+        setShowRequest(prev => !prev)
+        setRequestsError("")
+        const requestResponse = await followRequests();
+        if(requestResponse.success){
+            setRequests(requestResponse.users)
+        } else {
+            setRequestsError("No se pudieron cargar las solicitudes");
+        }
+    }
 
     return (
         <>
@@ -102,14 +123,28 @@ export default function Profile() {
                                 <p className="text-sm font-bold">{stats?.followeds ?? "—"}</p>
                                 <p className="text-xs text-muted-foreground">Siguiendo</p>
                             </div>
+                            {requestError && <p className="text-xs text-destructive">{requestError}</p>}
+                            <button className="text-center transition-colors hover:bg-muted hover:text-foreground data-[active=true]:bg-muted data-[active=true]:text-foreground data-[active=true]:font-medium"
+                                onClick={() => handleGetUsersRequest()}
+                            >
+                                <p className="text-sm font-bold">{stats?.requests ?? "—"}</p>
+                                <p className="text-xs text-muted-foreground">solicitudes</p>
+                            </button>
                         </div>
                     </div>
+                    <CreatePostBox/>
                     {postsError && <p className="text-xs text-destructive">{postsError}</p>}
                     
                     {posts?.map((item) => (
                         <PostCard key={item.post.id} item={item} />
                     ))}
                 </main>
+                {showRequests && (
+                    <FollowRequestsModal
+                        requests={requests ?? []}
+                        onClose={() => setShowRequest(false)}
+                    />
+                )}
             </div>
         </div>
         </>

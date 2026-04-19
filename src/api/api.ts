@@ -1,5 +1,5 @@
 import { api } from "./api-interceptor";
-import { type ProfileResponse, type AuthDto, type AuthResponse, type NewUser, type PostResponse, type UserResponse, type ProfileStats, type CommentsResponse, type UserFound, type UserNode } from "@/types";
+import type { AuthDto, AuthResponse, NewUser, UserResponse, CommentsResponse, UserFound } from "@/types";
 
 export const login = async (auth: AuthDto) => {
   try {
@@ -35,45 +35,6 @@ export const register = async (user: NewUser) => {
     }
 }
 
-export const feed = async () => {
-    try{
-        const { data } = await api.get<PostResponse[]>("posts/feed");
-        return {success: true, posts: data}
-    } catch (err) {
-        console.error("Error: ", err);
-        return { success: false , posts: []}
-    }
-}
-
-export const userProfile = async () => {
-    try{
-        const { data } = await api.get<ProfileResponse>("/profiles/me");
-        return { success: true, profile:data}
-    } catch (err){
-        console.error("Error", err);
-        return { success: false}
-    }
-}
-
-export const profileStats = async () => {
-    try{
-        const {data} = await api.get<ProfileStats>("/profiles/me/stats")
-        return { success: true, stats:data}
-    } catch (err) {
-        console.error("Error", err);
-        return { success: false}
-    }
-}
-
-export const usersPosts = async () => {
-    try{
-        const { data } = await api.get<PostResponse[]>("/posts/me")
-        return { success: true, posts:data}
-    } catch (err){
-        console.error("Error: ", err)
-        return {success: false, posts:[]}
-    }
-}
 
 export const getComments = async (postId: number) => {
     try{
@@ -103,75 +64,38 @@ export const searchUser = async (query: string) => {
     }
 }
 
-export const userProfiles = async (username: string) => {
+export const setLike = async (postId: number) => {
     try{
-        const { data } = await api.get<ProfileResponse>(`profiles/search?username=${username}`)
-        return {success:true, profile:data}
-    } catch (err) {
-        return {success:false}
-    }
-}
-
-export const userPosts = async (username: string) => {
-    try{
-        const { data } = await api.get<PostResponse[]>(`/posts?username=${username}`)
-        return {success:true, posts:data}
-    } catch (err) {
-        return {success:false, posts:[]}
-    }
-}
-
-export const userStats = async (username: string) => {
-    try{
-        const {data} = await api.get<ProfileStats>(`/profiles/${username}/stats`)
-        return {success:true, stats:data}
-    } catch(err){
-        return {success:false}
-    }
-}
-
-export const followUser = async (username: string) => {
-    try {
-        await api.post(`/follows?username=${username}`)
+        await api.post(`/${postId}/like`)
         return { success: true }
     } catch (err) {
         return { success: false }
     }
 }
 
-export const unfollowUser = async (username: string) => {
-    try {
-        await api.delete(`/follows?username=${username}`)
+export const unliked = async (postId: number) => {
+    try{
+        await api.delete(`/${postId}/like`)
         return { success: true }
+    } catch(err) {
+        return {success:false}
+    }
+}
+
+export const isLiked = async (postId: number) => {
+    try {
+        const { data } = await api.get(`${postId}/liked`)
+        return { success: true, check: data.message}
     } catch (err) {
         return { success: false }
     }
 }
 
-export const isFollowingCheck = async (username: string) => {
+export const likesCount = async (postId: number) => {
     try{
-        const {data} = await api.get(`follows/check?username=${username}`);
-        return {success:true, check:data.message}
-    } catch (err){
-        return {success:false}
-    }
-}
-
-export const timeline = async () => {
-    try{
-        const { data } = await api.get<PostResponse[]>("posts/timeline");
-        return {success: true, posts: data}
+        const { data } = await api.get(`${postId}/likes/count`);
+        return {success:true, count:data.likes}
     } catch (err) {
-        console.error("Error: ", err);
-        return { success: false , posts: []}
-    }
-}
-
-export const suggestion = async () => {
-    try{
-        const { data } = await api.get<UserNode[]>("/follows/suggestions");
-        return { success: true, users:data}
-    } catch(err){
-        return {success:true, users:[]}
+        return {success:false}
     }
 }

@@ -1,6 +1,6 @@
 import type { PostResponse } from "@/types";
 import { useEffect, useState } from "react";
-import { timeline } from "@/api/api";
+import { timeline } from "@/api/posts-api";
 import PostCard from "@/components/PostCard";
 import LeftSidebar from "@/components/LeftSidebar";
 import RightSidebar from "@/components/RightSidebar";

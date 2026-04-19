@@ -1,4 +1,6 @@
-import { userPosts, userProfiles, userStats, followUser, unfollowUser, isFollowingCheck } from "@/api/api";
+import { followUser, unfollowUser, isFollowingCheck } from "@/api/follows-api";
+import {userProfiles, userStats} from "@/api/profiles-api"
+import { targetPosts } from "@/api/posts-api";
 import { type ProfileStats, type PostResponse, type ProfileResponse } from "@/types";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router";
@@ -27,7 +29,7 @@ export default function UserProfile() {
                 setError("No se pudo cargar el perfil");
             }
 
-            const postResponse = await userPosts(username);
+            const postResponse = await targetPosts(username);
             if(postResponse.success){
                 setPosts(postResponse.posts)
             } else {

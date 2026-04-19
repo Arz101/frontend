@@ -1,4 +1,4 @@
-import { suggestion } from "@/api/api";
+import { suggestion } from "@/api/follows-api";
 import type { UserNode } from "@/types";
 import { useEffect, useState } from "react"
 import { Link } from "react-router-dom";
@@ -24,7 +24,7 @@ export default function LeftSidebarOut(){
     return(
         <aside className="sticky top-6 flex flex-col gap-1 py-1">
             <p className="px-3 pb-4 text-lg font-bold tracking-tight">Suggestions</p>
-
+            {error && <p className="text-sm text-destructive text-center">{error}</p>}
             {users?.map((user) => (
                 <div
                     key={user.id}

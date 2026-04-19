@@ -3,6 +3,7 @@ import type { CommentsResponse } from "@/types";
 import { ChatCircle } from "@phosphor-icons/react";
 import { useState } from "react";
 import { Link } from "react-router";
+import CreateCommnetBox from "./CreateCommentBox";
 
 
 
@@ -10,7 +11,6 @@ export default function CommentCard ({ comment } : { comment : CommentsResponse}
     const [replies, setReplies] = useState<CommentsResponse[]>()
     const [error, setError] = useState("");
     const [pressed, setPressed] = useState<number | null>(null);
-
 
     const formattedDate = new Date(comment.datecreated).toLocaleDateString("es-ES", {
         day: "numeric",
@@ -56,14 +56,16 @@ export default function CommentCard ({ comment } : { comment : CommentsResponse}
 
             <div className="flex gap-4 pt-1">
                 <button className="flex items-center gap-1 text-xs text-muted-foreground hover:text-primary transition-colors"
-                    onClick={() => handleGetReplies(comment.id)
+                    onClick={() => {
+                        handleGetReplies(comment.id); 
+                    }
                 }
                 >
                     <ChatCircle size={15} />
                     {comment.replies}
                 </button> 
             </div>
-
+            
             {pressed && (
                 <main className="space-y-4">
                     {error && <p className="text-sm text-destructive text-center">{error}</p>}
